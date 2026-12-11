@@ -1,0 +1,36 @@
+{
+  "name": "careflow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CareFlow - Smart Clinic Queue for Everyone. Offline-first queue management prototype for low-resource clinics.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "vitest run",
+    "e2e": "node e2e/run.mjs",
+    "api": "python3 -m uvicorn server.main:app --host 0.0.0.0 --port 8000",
+    "test:api": "python3 -m pytest server -q",
+    "a11y": "node e2e/a11y.mjs",
+    "e2e:server": "node e2e/server.mjs"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "fake-indexeddb": "^6.2.9",
+    "playwright": "^1.65.2",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
