@@ -1,6 +1,6 @@
 # CareFlow
 
-**Less waiting. Better care.**
+**Less waiting. Better care.** 
 
 CareFlow is a clinic queue that works for people with basic phones and for clinics with unreliable internet. Patients join a queue, get a ticket and an estimated wait, and come in when their turn is near instead of sitting in the waiting room all day. Staff manage everyone from one simple screen, and it keeps working when the connection drops.
 
