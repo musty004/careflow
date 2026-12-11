@@ -1,6 +1,6 @@
 {
-  "framework": "vite"
+  "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "ouputDirectory": "dist"
+  "outputDirectory": "dist"
 }
