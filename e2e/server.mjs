@@ -1,0 +1,34 @@
+// Two separate browser profiles = two devices, syncing through the FastAPI server.
+import { chromium } from 'playwright';
+const base = process.env.BASE || 'http://127.0.0.1:4173';
+const api = process.env.API || 'http://127.0.0.1:8000';
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+const mk = async () => { const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }); return [c, await c.newPage()]; };
+const [c1, clinic] = await mk(); const [c2, phone] = await mk();
+let fails = 0; const ok = (v, n) => { console.log(v ? '  ok  ' : '  FAIL', n); if (!v) fails++; };
+await clinic.goto(`${base}/?api=${api}#/clinic`); await clinic.waitForTimeout(1200);
+ok((await clinic.getByTestId('demo-tools').click(), await clinic.getByText('CareFlow demo server').isVisible()), 'clinic device uses the server');
+await clinic.getByRole('button', { name: 'Done' }).click();
+await phone.goto(`${base}/?api=${api}#/join`); await phone.waitForTimeout(1200);
+await phone.locator('label.choice', { hasText: 'Pharmacy' }).click();
+await phone.getByLabel('First name or nickname').fill('Remote');
+await phone.getByLabel('Phone number').fill('0803 999 0000');
+await phone.getByRole('button', { name: 'Get my ticket' }).click();
+await phone.waitForURL(/#\/ticket\//);
+await clinic.waitForTimeout(4000);
+ok(await clinic.getByText('Remote').first().isVisible(), 'patient on device 2 appears on clinic device 1');
+// clinic goes truly offline (network blocked), keeps working, then syncs back
+await c1.setOffline(true); await clinic.waitForTimeout(300);
+await clinic.getByTestId('row-P-005').click();
+await clinic.getByTestId('drawer-call').click(); await clinic.waitForTimeout(300);
+ok((await clinic.getByTestId('connection-pill').innerText()).includes('waiting to sync'), 'offline change queued');
+await clinic.keyboard.press('Escape');
+await c1.setOffline(false); await clinic.waitForTimeout(5000);
+ok((await clinic.getByTestId('connection-pill').innerText()).includes('All changes synced'), 'synced to server after reconnect');
+await phone.reload(); await phone.waitForTimeout(1200);
+const t = await phone.locator('main').innerText();
+ok(t.includes('Remote') || t.includes('G-') || t.includes('P-'), 'device 2 still shows its ticket');
+await phone.goto(`${base}/#/clinic`); await phone.waitForTimeout(800);
+ok(await phone.getByTestId('row-P-005').locator('..').innerText().then((x) => x.includes('Called')), 'device 2 sees device 1 call (cross-device sync)');
+console.log(fails ? `${fails} FAILED` : 'all server checks passed');
+await browser.close(); process.exit(fails ? 1 : 0);
